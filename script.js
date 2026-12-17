@@ -1,215 +1,364 @@
 
-const audio = document.getElementById("audio");
-const playBtn = document.getElementById("playBtn");
-const nextBtn = document.getElementById("nextBtn");
-const prevBtn = document.getElementById("prevBtn");
-const progress = document.getElementById("progress");
-const volume = document.getElementById("volume");
-const album = document.getElementById("album");
-
-const songs = [
+const products = [
     {
-        title: "Song One",
-        artist: "Artist One",
-        file: "songs/song1.mp3"
+        id: 1,
+        name: "Classic White Shirt",
+        category: "Fashion",
+        price: 799,
+        rating: 4.5,
+        image: "https://images.unsplash.com/photo-1596755094514-f87e34085b2c?w=600"
     },
     {
-        title: "Song Two",
-        artist: "Artist Two",
-        file: "songs/song2.mp3"
+        id: 2,
+        name: "Wireless Headphones",
+        category: "Electronics",
+        price: 1499,
+        rating: 4.8,
+        image: "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=600"
     },
     {
-        title: "Song Three",
-        artist: "Artist Three",
-        file: "songs/song3.mp3"
+        id: 3,
+        name: "Luxury Face Cream",
+        category: "Beauty",
+        price: 599,
+        rating: 4.3,
+        image: "https://images.unsplash.com/photo-1608248543803-ba4f8c70ae0b?w=600"
     },
     {
-        title: "Song Four",
-        artist: "Artist Four",
-        file: "songs/song4.mp3"
+        id: 4,
+        name: "Modern Table Lamp",
+        category: "Home",
+        price: 999,
+        rating: 4.6,
+        image: "https://images.unsplash.com/photo-1507473885765-e6ed057f782c?w=600"
+    },
+    {
+        id: 5,
+        name: "Casual Sneakers",
+        category: "Fashion",
+        price: 1299,
+        rating: 4.4,
+        image: "https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=600"
+    },
+    {
+        id: 6,
+        name: "Smart Watch",
+        category: "Electronics",
+        price: 2499,
+        rating: 4.7,
+        image: "https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=600"
+    },
+    {
+        id: 7,
+        name: "Beauty Skincare Set",
+        category: "Beauty",
+        price: 899,
+        rating: 4.5,
+        image: "https://images.unsplash.com/photo-1556229010-6c3f2c9ca5f8?w=600"
+    },
+    {
+        id: 8,
+        name: "Decorative Chair",
+        category: "Home",
+        price: 1899,
+        rating: 4.6,
+        image: "https://images.unsplash.com/photo-1503602642458-232111445657?w=600"
     }
 ];
 
-let songIndex = 0;
-let isPlaying = false;
-let isShuffle = false;
-let isRepeat = false;
+let cart = JSON.parse(localStorage.getItem("shopCart")) || [];
+let wishlist = JSON.parse(localStorage.getItem("shopWishlist")) || [];
+let currentProducts = [...products];
 
-// Load Song
-function loadSong(index) {
-    songIndex = index;
-
-    audio.src = songs[index].file;
-
-    document.getElementById("songTitle").textContent =
-        songs[index].title;
-
-    document.getElementById("artist").textContent =
-        songs[index].artist;
-
-    updatePlaylist();
+function saveData() {
+    localStorage.setItem("shopCart", JSON.stringify(cart));
+    localStorage.setItem("shopWishlist", JSON.stringify(wishlist));
 }
 
-// Play Song
-function playSong() {
-    if (!audio.src) {
-        loadSong(songIndex);
+function renderProducts(list) {
+    const grid = document.getElementById("productGrid");
+
+    if (list.length === 0) {
+        grid.innerHTML = `<p class="empty-message">No products found.</p>`;
+        return;
     }
 
-    audio.play().then(() => {
-        isPlaying = true;
-        playBtn.textContent = "⏸";
-        album.classList.add("playing");
-    }).catch(error => {
-        alert("Unable to play. Check your MP3 file.");
-    });
+    grid.innerHTML = list.map(product => `
+        <div class="product-card">
+            <div class="product-image">
+                <img src="${product.image}"
+                     alt="${product.name}"
+                     onerror="this.src='https://placehold.co/400x400?text=Product'">
+
+                <button class="wishlist-btn"
+                    onclick="toggleWishlist(${product.id})">
+                    ${wishlist.includes(product.id) ? "♥" : "♡"}
+                </button>
+            </div>
+
+            <div class="product-info">
+                <p class="product-category">${product.category}</p>
+                <h3>${product.name}</h3>
+                <p class="rating">★ ${product.rating} / 5</p>
+                <p class="price">₹${product.price.toLocaleString("en-IN")}</p>
+
+                <button class="add-btn"
+                    onclick="addToCart(${product.id})">
+                    ADD TO CART +
+                </button>
+            </div>
+        </div>
+    `).join("");
 }
 
-// Pause Song
-function pauseSong() {
-    audio.pause();
-    isPlaying = false;
+function filterCategory(category) {
+    currentProducts = category === "All"
+        ? [...products]
+        : products.filter(p => p.category === category);
 
-    playBtn.textContent = "▶";
-    album.classList.remove("playing");
+    document.getElementById("productHeading").textContent =
+        category === "All" ? "Featured Products" : category + " Products";
+
+    renderProducts(currentProducts);
 }
 
-// Play / Pause
-playBtn.addEventListener("click", () => {
-    if (isPlaying) {
-        pauseSong();
+function searchProducts() {
+    const search = document.getElementById("searchInput")
+        .value.toLowerCase().trim();
+
+    currentProducts = products.filter(product =>
+        product.name.toLowerCase().includes(search) ||
+        product.category.toLowerCase().includes(search)
+    );
+
+    document.getElementById("productHeading").textContent =
+        search ? "Search Results" : "Featured Products";
+
+    renderProducts(currentProducts);
+}
+
+document.getElementById("searchInput")
+    .addEventListener("input", searchProducts);
+
+function sortProducts() {
+    const sort = document.getElementById("sortSelect").value;
+    let sorted = [...currentProducts];
+
+    if (sort === "low") {
+        sorted.sort((a, b) => a.price - b.price);
+    } else if (sort === "high") {
+        sorted.sort((a, b) => b.price - a.price);
+    }
+
+    renderProducts(sorted);
+}
+
+function addToCart(id) {
+    const existing = cart.find(item => item.id === id);
+
+    if (existing) {
+        existing.quantity++;
     } else {
-        playSong();
+        cart.push({ id: id, quantity: 1 });
     }
-});
 
-// Next Song
-function nextSong() {
-    if (isShuffle && songs.length > 1) {
-        let randomIndex;
+    saveData();
+    updateCounts();
+    alert("Product added to cart!");
+}
 
-        do {
-            randomIndex = Math.floor(Math.random() * songs.length);
-        } while (randomIndex === songIndex);
+function removeFromCart(id) {
+    cart = cart.filter(item => item.id !== id);
+    saveData();
+    updateCounts();
+    showCart();
+}
 
-        songIndex = randomIndex;
+function changeQuantity(id, change) {
+    const item = cart.find(item => item.id === id);
+
+    if (!item) return;
+
+    item.quantity += change;
+
+    if (item.quantity <= 0) {
+        cart = cart.filter(item => item.id !== id);
+    }
+
+    saveData();
+    updateCounts();
+    showCart();
+}
+
+function showCart() {
+    closePanels();
+
+    document.getElementById("cartPanel").classList.add("active");
+    document.getElementById("cartOverlay").classList.add("active");
+
+    const container = document.getElementById("cartItems");
+
+    if (cart.length === 0) {
+        container.innerHTML = `<p class="empty-message">Your cart is empty.</p>`;
     } else {
-        songIndex = (songIndex + 1) % songs.length;
+        container.innerHTML = cart.map(item => {
+            const product = products.find(p => p.id === item.id);
+
+            return `
+                <div class="cart-item">
+                    <img src="${product.image}" alt="${product.name}">
+                    <div class="cart-details">
+                        <h4>${product.name}</h4>
+                        <p>₹${product.price.toLocaleString("en-IN")}</p>
+
+                        <div class="quantity">
+                            <button onclick="changeQuantity(${item.id}, -1)">−</button>
+                            <span>${item.quantity}</span>
+                            <button onclick="changeQuantity(${item.id}, 1)">+</button>
+                        </div>
+
+                        <button class="remove-btn"
+                            onclick="removeFromCart(${item.id})">
+                            Remove
+                        </button>
+                    </div>
+                </div>
+            `;
+        }).join("");
     }
 
-    loadSong(songIndex);
-    playSong();
+    updateTotal();
 }
 
-// Previous Song
-function previousSong() {
-    songIndex = (songIndex - 1 + songs.length) % songs.length;
+function updateTotal() {
+    const total = cart.reduce((sum, item) => {
+        const product = products.find(p => p.id === item.id);
+        return sum + product.price * item.quantity;
+    }, 0);
 
-    loadSong(songIndex);
-    playSong();
+    document.getElementById("cartTotal").textContent =
+        total.toLocaleString("en-IN");
+
+    document.getElementById("checkoutTotal").textContent =
+        total.toLocaleString("en-IN");
 }
 
-nextBtn.addEventListener("click", nextSong);
-prevBtn.addEventListener("click", previousSong);
-
-// Progress Bar
-audio.addEventListener("timeupdate", () => {
-    if (audio.duration) {
-        progress.value =
-            (audio.currentTime / audio.duration) * 100;
-
-        document.getElementById("currentTime").textContent =
-            formatTime(audio.currentTime);
+function toggleWishlist(id) {
+    if (wishlist.includes(id)) {
+        wishlist = wishlist.filter(item => item !== id);
+    } else {
+        wishlist.push(id);
     }
-});
 
-audio.addEventListener("loadedmetadata", () => {
-    document.getElementById("duration").textContent =
-        formatTime(audio.duration);
-});
-
-// Seek Song
-progress.addEventListener("input", () => {
-    if (audio.duration) {
-        audio.currentTime =
-            (progress.value / 100) * audio.duration;
-    }
-});
-
-// Volume Control
-volume.addEventListener("input", () => {
-    audio.volume = volume.value;
-});
-
-audio.volume = 0.7;
-
-// Time Format
-function formatTime(seconds) {
-    if (!Number.isFinite(seconds)) return "0:00";
-
-    const min = Math.floor(seconds / 60);
-    const sec = Math.floor(seconds % 60);
-
-    return min + ":" + String(sec).padStart(2, "0");
+    saveData();
+    updateCounts();
+    renderProducts(currentProducts);
 }
 
-// Shuffle
-const shuffleBtn = document.getElementById("shuffleBtn");
+function showWishlist() {
+    closePanels();
 
-shuffleBtn.addEventListener("click", () => {
-    isShuffle = !isShuffle;
-    shuffleBtn.classList.toggle("active", isShuffle);
-});
+    document.getElementById("wishlistPanel").classList.add("active");
+    document.getElementById("cartOverlay").classList.add("active");
 
-// Repeat
-const repeatBtn = document.getElementById("repeatBtn");
+    const container = document.getElementById("wishlistItems");
 
-repeatBtn.addEventListener("click", () => {
-    isRepeat = !isRepeat;
-    repeatBtn.classList.toggle("active", isRepeat);
-    audio.loop = isRepeat;
-});
-
-// Auto Next
-audio.addEventListener("ended", () => {
-    if (!isRepeat) {
-        nextSong();
+    if (wishlist.length === 0) {
+        container.innerHTML = `<p class="empty-message">Your wishlist is empty.</p>`;
+        return;
     }
-});
 
-// Playlist
-function updatePlaylist() {
-    const songList = document.getElementById("songList");
+    container.innerHTML = wishlist.map(id => {
+        const product = products.find(p => p.id === id);
 
-    songList.innerHTML = "";
-
-    songs.forEach((song, index) => {
-        const item = document.createElement("div");
-
-        item.className = "song" +
-            (index === songIndex ? " active" : "");
-
-        item.innerHTML = `
-            <span>🎵 ${song.title}</span>
-            <span>▶</span>
+        return `
+            <div class="wish-item">
+                <img src="${product.image}" alt="${product.name}">
+                <div>
+                    <h4>${product.name}</h4>
+                    <p>₹${product.price.toLocaleString("en-IN")}</p>
+                    <button class="remove-btn"
+                        onclick="toggleWishlist(${id}); showWishlist();">
+                        Remove
+                    </button>
+                </div>
+            </div>
         `;
-
-        item.addEventListener("click", () => {
-            loadSong(index);
-            playSong();
-        });
-
-        songList.appendChild(item);
-    });
+    }).join("");
 }
 
-// Dark / Light Mode
-document.getElementById("themeBtn").addEventListener("click", () => {
-    document.body.classList.toggle("light");
+function updateCounts() {
+    const count = cart.reduce((sum, item) => sum + item.quantity, 0);
 
-    document.getElementById("themeBtn").textContent =
-        document.body.classList.contains("light") ? "☀️" : "🌙";
-});
+    document.getElementById("cartCount").textContent = count;
+    document.getElementById("wishCount").textContent = wishlist.length;
+}
 
-// Initial Setup
-loadSong(0);
+function closePanels() {
+    document.getElementById("cartPanel").classList.remove("active");
+    document.getElementById("wishlistPanel").classList.remove("active");
+    document.getElementById("cartOverlay").classList.remove("active");
+}
+
+function scrollToProducts() {
+    document.getElementById("products")
+        .scrollIntoView({ behavior: "smooth" });
+}
+
+function checkout() {
+    if (cart.length === 0) {
+        alert("Your cart is empty!");
+        return;
+    }
+
+    closePanels();
+    document.getElementById("checkoutModal").classList.add("active");
+    updateTotal();
+}
+
+function closeCheckout() {
+    document.getElementById("checkoutModal").classList.remove("active");
+}
+
+document.getElementById("checkoutForm")
+    .addEventListener("submit", function(event) {
+        event.preventDefault();
+
+        const name = document.getElementById("customerName").value;
+        const total = cart.reduce((sum, item) => {
+            const product = products.find(p => p.id === item.id);
+            return sum + product.price * item.quantity;
+        }, 0);
+
+        alert(
+            "Thank you, " + name +
+            "!\nYour demo order has been placed." +
+            "\nOrder Total: ₹" + total
+        );
+
+        cart = [];
+        saveData();
+        updateCounts();
+        closeCheckout();
+        this.reset();
+        showCart();
+    });
+
+function subscribe() {
+    const email = document.getElementById("emailInput").value.trim();
+
+    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        alert("Please enter a valid email address.");
+        return;
+    }
+
+    document.getElementById("subscribeMessage").textContent =
+        "Thank you for subscribing!";
+
+    document.getElementById("emailInput").value = "";
+}
+
+// INITIALIZE WEBSITE
+renderProducts(products);
+updateCounts();
+updateTotal();
