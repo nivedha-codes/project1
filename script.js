@@ -1,364 +1,382 @@
 
-const products = [
-    {
-        id: 1,
-        name: "Classic White Shirt",
-        category: "Fashion",
-        price: 799,
-        rating: 4.5,
-        image: "https://images.unsplash.com/photo-1596755094514-f87e34085b2c?w=600"
-    },
-    {
-        id: 2,
-        name: "Wireless Headphones",
-        category: "Electronics",
-        price: 1499,
-        rating: 4.8,
-        image: "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=600"
-    },
-    {
-        id: 3,
-        name: "Luxury Face Cream",
-        category: "Beauty",
-        price: 599,
-        rating: 4.3,
-        image: "https://images.unsplash.com/photo-1608248543803-ba4f8c70ae0b?w=600"
-    },
-    {
-        id: 4,
-        name: "Modern Table Lamp",
-        category: "Home",
-        price: 999,
-        rating: 4.6,
-        image: "https://images.unsplash.com/photo-1507473885765-e6ed057f782c?w=600"
-    },
-    {
-        id: 5,
-        name: "Casual Sneakers",
-        category: "Fashion",
-        price: 1299,
-        rating: 4.4,
-        image: "https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=600"
-    },
-    {
-        id: 6,
-        name: "Smart Watch",
-        category: "Electronics",
-        price: 2499,
-        rating: 4.7,
-        image: "https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=600"
-    },
-    {
-        id: 7,
-        name: "Beauty Skincare Set",
-        category: "Beauty",
-        price: 899,
-        rating: 4.5,
-        image: "https://images.unsplash.com/photo-1556229010-6c3f2c9ca5f8?w=600"
-    },
-    {
-        id: 8,
-        name: "Decorative Chair",
-        category: "Home",
-        price: 1899,
-        rating: 4.6,
-        image: "https://images.unsplash.com/photo-1503602642458-232111445657?w=600"
-    }
+const foods = [
+  {
+    id: 1,
+    name: "Margherita Pizza",
+    category: "Pizza",
+    price: 249,
+    description: "Cheesy pizza with fresh tomatoes",
+    image: "https://images.unsplash.com/photo-1574071318508-1cdbab80d002?w=600"
+  },
+  {
+    id: 2,
+    name: "Pepperoni Pizza",
+    category: "Pizza",
+    price: 299,
+    description: "Classic pizza with delicious toppings",
+    image: "https://images.unsplash.com/photo-1628840042765-356cda07504e?w=600"
+  },
+  {
+    id: 3,
+    name: "Cheese Burger",
+    category: "Burger",
+    price: 149,
+    description: "Juicy burger with melted cheese",
+    image: "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=600"
+  },
+  {
+    id: 4,
+    name: "Chicken Burger",
+    category: "Burger",
+    price: 179,
+    description: "Crispy burger with fresh vegetables",
+    image: "https://images.unsplash.com/photo-1553979459-d2229ba7433a?w=600"
+  },
+  {
+    id: 5,
+    name: "Chicken Biryani",
+    category: "Biryani",
+    price: 220,
+    description: "Aromatic biryani with rich spices",
+    image: "https://images.unsplash.com/photo-1563379091339-03246963d96c?w=600"
+  },
+  {
+    id: 6,
+    name: "Veg Biryani",
+    category: "Biryani",
+    price: 160,
+    description: "Flavourful vegetable biryani",
+    image: "https://images.unsplash.com/photo-1589302168068-964664d93dc0?w=600"
+  },
+  {
+    id: 7,
+    name: "Chocolate Cake",
+    category: "Dessert",
+    price: 120,
+    description: "Soft and rich chocolate cake",
+    image: "https://images.unsplash.com/photo-1578985545062-69928b1d9587?w=600"
+  },
+  {
+    id: 8,
+    name: "Ice Cream",
+    category: "Dessert",
+    price: 90,
+    description: "Creamy and delicious ice cream",
+    image: "https://images.unsplash.com/photo-1563805042-7684c019e1cb?w=600"
+  },
+  {
+    id: 9,
+    name: "Fresh Juice",
+    category: "Drinks",
+    price: 70,
+    description: "Refreshing fruit juice",
+    image: "https://images.unsplash.com/photo-1600271886742-f049cd451bba?w=600"
+  },
+  {
+    id: 10,
+    name: "Cold Coffee",
+    category: "Drinks",
+    price: 100,
+    description: "Chilled coffee with a creamy taste",
+    image: "https://images.unsplash.com/photo-1461023058943-07fcbe16d735?w=600"
+  }
 ];
 
-let cart = JSON.parse(localStorage.getItem("shopCart")) || [];
-let wishlist = JSON.parse(localStorage.getItem("shopWishlist")) || [];
-let currentProducts = [...products];
+let cart = [];
+let favourites = new Set();
+let selectedCategory = "All";
+let couponApplied = false;
 
-function saveData() {
-    localStorage.setItem("shopCart", JSON.stringify(cart));
-    localStorage.setItem("shopWishlist", JSON.stringify(wishlist));
+const foodGrid = document.getElementById("foodGrid");
+const cartItems = document.getElementById("cartItems");
+const cartCount = document.getElementById("cartCount");
+
+function money(amount) {
+  return "₹" + amount.toFixed(2);
 }
 
-function renderProducts(list) {
-    const grid = document.getElementById("productGrid");
+function renderFoods() {
+  const search = document.getElementById("searchInput").value
+    .trim()
+    .toLowerCase();
 
-    if (list.length === 0) {
-        grid.innerHTML = `<p class="empty-message">No products found.</p>`;
-        return;
-    }
+  const filtered = foods.filter(food => {
+    const matchesCategory =
+      selectedCategory === "All" ||
+      food.category === selectedCategory;
 
-    grid.innerHTML = list.map(product => `
-        <div class="product-card">
-            <div class="product-image">
-                <img src="${product.image}"
-                     alt="${product.name}"
-                     onerror="this.src='https://placehold.co/400x400?text=Product'">
+    const matchesSearch =
+      food.name.toLowerCase().includes(search) ||
+      food.category.toLowerCase().includes(search);
 
-                <button class="wishlist-btn"
-                    onclick="toggleWishlist(${product.id})">
-                    ${wishlist.includes(product.id) ? "♥" : "♡"}
-                </button>
-            </div>
+    return matchesCategory && matchesSearch;
+  });
 
-            <div class="product-info">
-                <p class="product-category">${product.category}</p>
-                <h3>${product.name}</h3>
-                <p class="rating">★ ${product.rating} / 5</p>
-                <p class="price">₹${product.price.toLocaleString("en-IN")}</p>
+  if (filtered.length === 0) {
+    foodGrid.innerHTML = '<p class="empty">No food items found.</p>';
+    return;
+  }
 
-                <button class="add-btn"
-                    onclick="addToCart(${product.id})">
-                    ADD TO CART +
-                </button>
-            </div>
+  foodGrid.innerHTML = filtered.map(food => `
+    <article class="food-card">
+      <img
+        class="food-image"
+        src="${food.image}"
+        alt="${food.name}"
+        loading="lazy"
+        onerror="this.src='https://placehold.co/600x400?text=Food'"
+      >
+      <div class="food-info">
+        <h3>${food.name}</h3>
+        <p>${food.description}</p>
+        <div class="food-bottom">
+          <span class="price">${money(food.price)}</span>
+          <div>
+            <button class="fav-btn" data-fav="${food.id}" title="Favourite">
+              ${favourites.has(food.id) ? "❤️" : "♡"}
+            </button>
+            <button class="add-btn" data-add="${food.id}">Add +</button>
+          </div>
         </div>
-    `).join("");
-}
-
-function filterCategory(category) {
-    currentProducts = category === "All"
-        ? [...products]
-        : products.filter(p => p.category === category);
-
-    document.getElementById("productHeading").textContent =
-        category === "All" ? "Featured Products" : category + " Products";
-
-    renderProducts(currentProducts);
-}
-
-function searchProducts() {
-    const search = document.getElementById("searchInput")
-        .value.toLowerCase().trim();
-
-    currentProducts = products.filter(product =>
-        product.name.toLowerCase().includes(search) ||
-        product.category.toLowerCase().includes(search)
-    );
-
-    document.getElementById("productHeading").textContent =
-        search ? "Search Results" : "Featured Products";
-
-    renderProducts(currentProducts);
-}
-
-document.getElementById("searchInput")
-    .addEventListener("input", searchProducts);
-
-function sortProducts() {
-    const sort = document.getElementById("sortSelect").value;
-    let sorted = [...currentProducts];
-
-    if (sort === "low") {
-        sorted.sort((a, b) => a.price - b.price);
-    } else if (sort === "high") {
-        sorted.sort((a, b) => b.price - a.price);
-    }
-
-    renderProducts(sorted);
+      </div>
+    </article>
+  `).join("");
 }
 
 function addToCart(id) {
-    const existing = cart.find(item => item.id === id);
+  const existing = cart.find(item => item.id === id);
 
-    if (existing) {
-        existing.quantity++;
-    } else {
-        cart.push({ id: id, quantity: 1 });
-    }
+  if (existing) {
+    existing.quantity++;
+  } else {
+    cart.push({ id, quantity: 1 });
+  }
 
-    saveData();
-    updateCounts();
-    alert("Product added to cart!");
+  renderCart();
+}
+
+function changeQuantity(id, amount) {
+  const item = cart.find(item => item.id === id);
+  if (!item) return;
+
+  item.quantity += amount;
+
+  if (item.quantity <= 0) {
+    cart = cart.filter(item => item.id !== id);
+  }
+
+  renderCart();
 }
 
 function removeFromCart(id) {
-    cart = cart.filter(item => item.id !== id);
-    saveData();
-    updateCounts();
-    showCart();
+  cart = cart.filter(item => item.id !== id);
+  renderCart();
 }
 
-function changeQuantity(id, change) {
-    const item = cart.find(item => item.id === id);
-
-    if (!item) return;
-
-    item.quantity += change;
-
-    if (item.quantity <= 0) {
-        cart = cart.filter(item => item.id !== id);
-    }
-
-    saveData();
-    updateCounts();
-    showCart();
+function getSubtotal() {
+  return cart.reduce((sum, item) => {
+    const food = foods.find(food => food.id === item.id);
+    return sum + food.price * item.quantity;
+  }, 0);
 }
 
-function showCart() {
-    closePanels();
+function renderCart() {
+  const totalQuantity = cart.reduce(
+    (sum, item) => sum + item.quantity, 0
+  );
 
-    document.getElementById("cartPanel").classList.add("active");
-    document.getElementById("cartOverlay").classList.add("active");
+  cartCount.textContent = totalQuantity;
 
-    const container = document.getElementById("cartItems");
+  if (cart.length === 0) {
+    cartItems.innerHTML =
+      '<p class="empty">Your cart is empty. Add some delicious food!</p>';
+  } else {
+    cartItems.innerHTML = cart.map(item => {
+      const food = foods.find(food => food.id === item.id);
 
-    if (cart.length === 0) {
-        container.innerHTML = `<p class="empty-message">Your cart is empty.</p>`;
-    } else {
-        container.innerHTML = cart.map(item => {
-            const product = products.find(p => p.id === item.id);
+      return `
+        <div class="cart-item">
+          <div>
+            <h4>${food.name}</h4>
+            <small>${money(food.price)} each</small>
+            <br>
+            <button class="remove-btn" data-remove="${food.id}">
+              Remove
+            </button>
+          </div>
 
-            return `
-                <div class="cart-item">
-                    <img src="${product.image}" alt="${product.name}">
-                    <div class="cart-details">
-                        <h4>${product.name}</h4>
-                        <p>₹${product.price.toLocaleString("en-IN")}</p>
+          <div class="quantity">
+            <button data-minus="${food.id}">−</button>
+            <strong>${item.quantity}</strong>
+            <button data-plus="${food.id}">+</button>
+          </div>
 
-                        <div class="quantity">
-                            <button onclick="changeQuantity(${item.id}, -1)">−</button>
-                            <span>${item.quantity}</span>
-                            <button onclick="changeQuantity(${item.id}, 1)">+</button>
-                        </div>
-
-                        <button class="remove-btn"
-                            onclick="removeFromCart(${item.id})">
-                            Remove
-                        </button>
-                    </div>
-                </div>
-            `;
-        }).join("");
-    }
-
-    updateTotal();
-}
-
-function updateTotal() {
-    const total = cart.reduce((sum, item) => {
-        const product = products.find(p => p.id === item.id);
-        return sum + product.price * item.quantity;
-    }, 0);
-
-    document.getElementById("cartTotal").textContent =
-        total.toLocaleString("en-IN");
-
-    document.getElementById("checkoutTotal").textContent =
-        total.toLocaleString("en-IN");
-}
-
-function toggleWishlist(id) {
-    if (wishlist.includes(id)) {
-        wishlist = wishlist.filter(item => item !== id);
-    } else {
-        wishlist.push(id);
-    }
-
-    saveData();
-    updateCounts();
-    renderProducts(currentProducts);
-}
-
-function showWishlist() {
-    closePanels();
-
-    document.getElementById("wishlistPanel").classList.add("active");
-    document.getElementById("cartOverlay").classList.add("active");
-
-    const container = document.getElementById("wishlistItems");
-
-    if (wishlist.length === 0) {
-        container.innerHTML = `<p class="empty-message">Your wishlist is empty.</p>`;
-        return;
-    }
-
-    container.innerHTML = wishlist.map(id => {
-        const product = products.find(p => p.id === id);
-
-        return `
-            <div class="wish-item">
-                <img src="${product.image}" alt="${product.name}">
-                <div>
-                    <h4>${product.name}</h4>
-                    <p>₹${product.price.toLocaleString("en-IN")}</p>
-                    <button class="remove-btn"
-                        onclick="toggleWishlist(${id}); showWishlist();">
-                        Remove
-                    </button>
-                </div>
-            </div>
-        `;
+          <strong>${money(food.price * item.quantity)}</strong>
+        </div>
+      `;
     }).join("");
+  }
+
+  updateBill();
 }
 
-function updateCounts() {
-    const count = cart.reduce((sum, item) => sum + item.quantity, 0);
+function updateBill() {
+  const subtotal = getSubtotal();
+  const delivery = subtotal > 0 ? 30 : 0;
+  const discount = couponApplied ? subtotal * 0.10 : 0;
+  const total = subtotal + delivery - discount;
 
-    document.getElementById("cartCount").textContent = count;
-    document.getElementById("wishCount").textContent = wishlist.length;
+  document.getElementById("subtotal").textContent = money(subtotal);
+  document.getElementById("delivery").textContent = money(delivery);
+  document.getElementById("discount").textContent = "-" + money(discount);
+  document.getElementById("total").textContent = money(total);
+
+  document.getElementById("checkoutBtn").disabled = cart.length === 0;
 }
 
-function closePanels() {
-    document.getElementById("cartPanel").classList.remove("active");
-    document.getElementById("wishlistPanel").classList.remove("active");
-    document.getElementById("cartOverlay").classList.remove("active");
+function showMessage(message) {
+  document.getElementById("couponMessage").textContent = message;
 }
 
-function scrollToProducts() {
-    document.getElementById("products")
-        .scrollIntoView({ behavior: "smooth" });
-}
+// Food card buttons: Add to cart and favourites
+foodGrid.addEventListener("click", event => {
+  const addButton = event.target.closest("[data-add]");
+  const favButton = event.target.closest("[data-fav]");
 
-function checkout() {
-    if (cart.length === 0) {
-        alert("Your cart is empty!");
-        return;
+  if (addButton) {
+    addToCart(Number(addButton.dataset.add));
+  }
+
+  if (favButton) {
+    const id = Number(favButton.dataset.fav);
+
+    if (favourites.has(id)) {
+      favourites.delete(id);
+    } else {
+      favourites.add(id);
     }
 
-    closePanels();
-    document.getElementById("checkoutModal").classList.add("active");
-    updateTotal();
+    renderFoods();
+  }
+});
+
+// Cart buttons: increase, decrease and remove
+cartItems.addEventListener("click", event => {
+  const plus = event.target.closest("[data-plus]");
+  const minus = event.target.closest("[data-minus]");
+  const remove = event.target.closest("[data-remove]");
+
+  if (plus) changeQuantity(Number(plus.dataset.plus), 1);
+  if (minus) changeQuantity(Number(minus.dataset.minus), -1);
+  if (remove) removeFromCart(Number(remove.dataset.remove));
+});
+
+// Category selection
+document.getElementById("categories").addEventListener("click", event => {
+  const button = event.target.closest("[data-category]");
+  if (!button) return;
+
+  selectedCategory = button.dataset.category;
+
+  document.querySelectorAll(".category").forEach(category => {
+    category.classList.toggle("active", category === button);
+  });
+
+  renderFoods();
+});
+
+// Search
+document.getElementById("searchInput").addEventListener("input", renderFoods);
+
+// Apply coupon
+document.getElementById("applyCoupon").addEventListener("click", () => {
+  const code = document.getElementById("couponInput").value
+    .trim()
+    .toUpperCase();
+
+  if (cart.length === 0) {
+    showMessage("Add food to your cart first.");
+    return;
+  }
+
+  if (code === "FOOD10") {
+    couponApplied = true;
+    showMessage("Coupon applied! 10% discount added.");
+  } else {
+    couponApplied = false;
+    showMessage("Invalid coupon code.");
+  }
+
+  updateBill();
+});
+
+// Open cart section
+document.getElementById("cartBtn").addEventListener("click", () => {
+  document.getElementById("cartSection").scrollIntoView({
+    behavior: "smooth"
+  });
+});
+
+// Dark and light mode
+document.getElementById("themeBtn").addEventListener("click", () => {
+  document.body.classList.toggle("dark");
+
+  const isDark = document.body.classList.contains("dark");
+  document.getElementById("themeBtn").textContent =
+    isDark ? "☀️" : "🌙";
+
+  localStorage.setItem("foodieTheme", isDark ? "dark" : "light");
+});
+
+// Restore theme
+if (localStorage.getItem("foodieTheme") === "dark") {
+  document.body.classList.add("dark");
+  document.getElementById("themeBtn").textContent = "☀️";
 }
 
-function closeCheckout() {
-    document.getElementById("checkoutModal").classList.remove("active");
-}
+// Checkout modal
+const checkoutModal = document.getElementById("checkoutModal");
+const successModal = document.getElementById("successModal");
 
-document.getElementById("checkoutForm")
-    .addEventListener("submit", function(event) {
-        event.preventDefault();
+document.getElementById("checkoutBtn").addEventListener("click", () => {
+  if (cart.length === 0) return;
+  checkoutModal.classList.remove("hidden");
+});
 
-        const name = document.getElementById("customerName").value;
-        const total = cart.reduce((sum, item) => {
-            const product = products.find(p => p.id === item.id);
-            return sum + product.price * item.quantity;
-        }, 0);
+document.getElementById("closeModal").addEventListener("click", () => {
+  checkoutModal.classList.add("hidden");
+});
 
-        alert(
-            "Thank you, " + name +
-            "!\nYour demo order has been placed." +
-            "\nOrder Total: ₹" + total
-        );
+// Place order demo
+document.getElementById("checkoutForm").addEventListener("submit", event => {
+  event.preventDefault();
 
-        cart = [];
-        saveData();
-        updateCounts();
-        closeCheckout();
-        this.reset();
-        showCart();
-    });
+  if (cart.length === 0) return;
 
-function subscribe() {
-    const email = document.getElementById("emailInput").value.trim();
+  const name = document.getElementById("customerName").value.trim();
 
-    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-        alert("Please enter a valid email address.");
-        return;
-    }
+  checkoutModal.classList.add("hidden");
+  successModal.classList.remove("hidden");
 
-    document.getElementById("subscribeMessage").textContent =
-        "Thank you for subscribing!";
+  document.getElementById("successMessage").textContent =
+    `Thank you, ${name}! Your order total is ${document.getElementById("total").textContent}.`;
 
-    document.getElementById("emailInput").value = "";
-}
+  cart = [];
+  couponApplied = false;
+  document.getElementById("couponInput").value = "";
+  document.getElementById("checkoutForm").reset();
+  showMessage("");
+  renderCart();
+});
 
-// INITIALIZE WEBSITE
-renderProducts(products);
-updateCounts();
-updateTotal();
+// Continue shopping
+document.getElementById("continueBtn").addEventListener("click", () => {
+  successModal.classList.add("hidden");
+  document.getElementById("menu").scrollIntoView({
+    behavior: "smooth"
+  });
+});
+
+// Initial display
+renderFoods();
+renderCart();
