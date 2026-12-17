@@ -4,54 +4,140 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Melody - Music Player</title>
+    <title>SHOPVERSE | Online Shopping</title>
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
-<div class="player">
+<header class="navbar">
+    <div class="logo">SHOP<span>VERSE.</span></div>
 
-    <header>
-        <h2>♫ Melody</h2>
-        <button id="themeBtn">🌙</button>
-    </header>
-
-    <p class="subtitle">YOUR PERSONAL MUSIC SPACE</p>
-
-    <div class="album" id="album">
-        <div class="disc">♫</div>
+    <div class="search-box">
+        <input type="text" id="searchInput"
+               placeholder="Search products...">
+        <button onclick="searchProducts()">⌕</button>
     </div>
 
-    <h2 id="songTitle">Select a Song</h2>
-    <p id="artist">Unknown Artist</p>
+    <div class="nav-actions">
+        <button onclick="showWishlist()">♡ Wishlist
+            <span id="wishCount">0</span>
+        </button>
+        <button onclick="showCart()">🛒 Cart
+            <span id="cartCount">0</span>
+        </button>
+    </div>
+</header>
 
-    <div class="progress-container">
-        <span id="currentTime">0:00</span>
-        <input type="range" id="progress" value="0" min="0" max="100">
-        <span id="duration">0:00</span>
+<section class="hero">
+    <div class="hero-content">
+        <p class="tagline">NEW SEASON COLLECTION</p>
+        <h1>Discover Your<br>Perfect Style.</h1>
+        <p>Explore amazing products at amazing prices.</p>
+        <button onclick="scrollToProducts()" class="shop-btn">
+            SHOP NOW →
+        </button>
+    </div>
+</section>
+
+<section class="categories">
+    <h2>Explore Categories</h2>
+    <div class="category-list">
+        <button onclick="filterCategory('All')">All</button>
+        <button onclick="filterCategory('Fashion')">Fashion</button>
+        <button onclick="filterCategory('Electronics')">Electronics</button>
+        <button onclick="filterCategory('Beauty')">Beauty</button>
+        <button onclick="filterCategory('Home')">Home</button>
+    </div>
+</section>
+
+<section class="products-section" id="products">
+    <div class="section-heading">
+        <div>
+            <p class="tagline">OUR COLLECTION</p>
+            <h2 id="productHeading">Featured Products</h2>
+        </div>
+        <select id="sortSelect" onchange="sortProducts()">
+            <option value="default">Sort By</option>
+            <option value="low">Price: Low to High</option>
+            <option value="high">Price: High to Low</option>
+        </select>
     </div>
 
-    <div class="controls">
-        <button id="shuffleBtn">🔀</button>
-        <button id="prevBtn">⏮</button>
-        <button id="playBtn" class="play">▶</button>
-        <button id="nextBtn">⏭</button>
-        <button id="repeatBtn">🔁</button>
+    <div class="product-grid" id="productGrid"></div>
+</section>
+
+<section class="newsletter">
+    <h2>Stay Updated!</h2>
+    <p>Get the latest offers and new arrivals.</p>
+    <div class="newsletter-form">
+        <input type="email" id="emailInput"
+               placeholder="Enter your email">
+        <button onclick="subscribe()">Subscribe</button>
+    </div>
+    <p id="subscribeMessage"></p>
+</section>
+
+<footer>
+    <h2>SHOPVERSE.</h2>
+    <p>Your favourite shopping destination.</p>
+    <p>© 2026 SHOPVERSE. All rights reserved.</p>
+</footer>
+
+<!-- CART PANEL -->
+<div class="overlay" id="cartOverlay" onclick="closePanels()"></div>
+
+<aside class="side-panel" id="cartPanel">
+    <div class="panel-heading">
+        <h2>Shopping Cart</h2>
+        <button onclick="closePanels()">✕</button>
     </div>
 
-    <div class="volume">
-        <span>🔊</span>
-        <input type="range" id="volume" min="0" max="1"
-               step="0.01" value="0.7">
+    <div id="cartItems"></div>
+
+    <div class="cart-bottom">
+        <h3>Total: ₹<span id="cartTotal">0</span></h3>
+        <button class="checkout-btn" onclick="checkout()">
+            Proceed to Checkout
+        </button>
     </div>
+</aside>
 
-    <div class="playlist">
-        <h3>My Playlist</h3>
-        <div id="songList"></div>
+<!-- WISHLIST PANEL -->
+<aside class="side-panel" id="wishlistPanel">
+    <div class="panel-heading">
+        <h2>My Wishlist</h2>
+        <button onclick="closePanels()">✕</button>
     </div>
+    <div id="wishlistItems"></div>
+</aside>
 
-    <audio id="audio"></audio>
+<!-- CHECKOUT MODAL -->
+<div class="modal" id="checkoutModal">
+    <div class="modal-content">
+        <button class="close-modal" onclick="closeCheckout()">✕</button>
+        <h2>Checkout</h2>
 
+        <form id="checkoutForm">
+            <input type="text" id="customerName"
+                   placeholder="Full Name" required>
+
+            <input type="email" id="customerEmail"
+                   placeholder="Email Address" required>
+
+            <input type="tel" id="customerPhone"
+                   placeholder="Phone Number" required>
+
+            <textarea id="customerAddress"
+                      placeholder="Delivery Address"
+                      required></textarea>
+
+            <h3>Order Total: ₹<span id="checkoutTotal">0</span></h3>
+
+            <button type="submit" class="checkout-btn">
+                Place Order
+            </button>
+        </form>
+    </div>
 </div>
 
 <script src="script.js"></script>
