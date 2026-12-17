@@ -4,170 +4,56 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="My personal portfolio website">
-    <title>My Portfolio | Creative Developer</title>
+    <title>Melody - Music Player</title>
     <link rel="stylesheet" href="style.css">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
 
-    <!-- Navigation -->
-    <header class="header">
-        <a href="#home" class="logo">My<span>Portfolio.</span></a>
+<div class="player">
 
-        <nav class="navbar" id="navbar">
-            <a href="#home">Home</a>
-            <a href="#about">About</a>
-            <a href="#skills">Skills</a>
-            <a href="#projects">Projects</a>
-            <a href="#contact">Contact</a>
-        </nav>
-
-        <div class="nav-actions">
-            <button id="themeToggle" aria-label="Toggle theme">🌙</button>
-            <button class="menu-btn" id="menuBtn" aria-label="Open menu">☰</button>
-        </div>
+    <header>
+        <h2>♫ Melody</h2>
+        <button id="themeBtn">🌙</button>
     </header>
 
-    <main>
-        <!-- Hero Section -->
-        <section class="hero" id="home">
-            <div class="hero-content">
-                <p class="tagline">WELCOME TO MY PORTFOLIO</p>
-                <h1>Hello, I'm <span>Your Name</span></h1>
-                <h2>Creative Web Developer</h2>
-                <p class="hero-description">
-                    I create beautiful, responsive and user-friendly
-                    websites using modern web technologies.
-                </p>
+    <p class="subtitle">YOUR PERSONAL MUSIC SPACE</p>
 
-                <div class="hero-buttons">
-                    <a href="#projects" class="btn">Explore My Work</a>
-                    <a href="#contact" class="btn btn-outline">Contact Me</a>
-                </div>
-            </div>
+    <div class="album" id="album">
+        <div class="disc">♫</div>
+    </div>
 
-            <div class="hero-image">
-                <div class="profile-circle">👩‍💻</div>
-                <div class="floating-card">✨ Creative Developer</div>
-            </div>
-        </section>
+    <h2 id="songTitle">Select a Song</h2>
+    <p id="artist">Unknown Artist</p>
 
-        <!-- About -->
-        <section class="section" id="about">
-            <p class="section-label">GET TO KNOW ME</p>
-            <h2 class="section-title">About <span>Me</span></h2>
+    <div class="progress-container">
+        <span id="currentTime">0:00</span>
+        <input type="range" id="progress" value="0" min="0" max="100">
+        <span id="duration">0:00</span>
+    </div>
 
-            <div class="about-content">
-                <div class="about-icon">💻</div>
-                <div>
-                    <h3>Passionate About Technology</h3>
-                    <p>
-                        I am passionate about web development and technology.
-                        I enjoy creating attractive websites, learning new
-                        skills and solving real-world problems through code.
-                    </p>
-                    <p>
-                        My goal is to develop creative digital experiences
-                        that are simple, useful and accessible to everyone.
-                    </p>
-                    <a href="#contact" class="btn">Let's Connect</a>
-                </div>
-            </div>
-        </section>
+    <div class="controls">
+        <button id="shuffleBtn">🔀</button>
+        <button id="prevBtn">⏮</button>
+        <button id="playBtn" class="play">▶</button>
+        <button id="nextBtn">⏭</button>
+        <button id="repeatBtn">🔁</button>
+    </div>
 
-        <!-- Skills -->
-        <section class="section alternate" id="skills">
-            <p class="section-label">WHAT I KNOW</p>
-            <h2 class="section-title">My <span>Skills</span></h2>
+    <div class="volume">
+        <span>🔊</span>
+        <input type="range" id="volume" min="0" max="1"
+               step="0.01" value="0.7">
+    </div>
 
-            <div class="skill-grid">
-                <div class="skill-card">
-                    <div>🌐</div>
-                    <h3>HTML</h3>
-                    <p>Building website structure</p>
-                </div>
+    <div class="playlist">
+        <h3>My Playlist</h3>
+        <div id="songList"></div>
+    </div>
 
-                <div class="skill-card">
-                    <div>🎨</div>
-                    <h3>CSS</h3>
-                    <p>Designing beautiful layouts</p>
-                </div>
+    <audio id="audio"></audio>
 
-                <div class="skill-card">
-                    <div>⚡</div>
-                    <h3>JavaScript</h3>
-                    <p>Creating interactive websites</p>
-                </div>
+</div>
 
-                <div class="skill-card">
-                    <div>🐙</div>
-                    <h3>GitHub</h3>
-                    <p>Managing and publishing projects</p>
-                </div>
-            </div>
-        </section>
-
-        <!-- Projects -->
-        <section class="section" id="projects">
-            <p class="section-label">MY RECENT WORK</p>
-            <h2 class="section-title">My <span>Projects</span></h2>
-
-            <div class="project-grid">
-                <article class="project-card">
-                    <div class="project-icon">🛒</div>
-                    <h3>E-Commerce Website</h3>
-                    <p>A modern online shopping website design.</p>
-                    <span>HTML · CSS · JavaScript</span>
-                </article>
-
-                <article class="project-card">
-                    <div class="project-icon">🎓</div>
-                    <h3>Education Website</h3>
-                    <p>A responsive platform for online learning.</p>
-                    <span>HTML · CSS · JavaScript</span>
-                </article>
-
-                <article class="project-card">
-                    <div class="project-icon">📊</div>
-                    <h3>Dashboard Design</h3>
-                    <p>A clean and simple dashboard interface.</p>
-                    <span>HTML · CSS · JavaScript</span>
-                </article>
-            </div>
-        </section>
-
-        <!-- Contact -->
-        <section class="section alternate" id="contact">
-            <p class="section-label">GET IN TOUCH</p>
-            <h2 class="section-title">Contact <span>Me</span></h2>
-
-            <div class="contact-box">
-                <h3>Let's Work Together!</h3>
-                <p>Have a project or idea? Send me a message.</p>
-
-                <form id="contactForm">
-                    <input type="text" id="name" placeholder="Your Name" required>
-                    <input type="email" id="email" placeholder="Your Email" required>
-                    <textarea id="message" placeholder="Your Message" rows="5" required></textarea>
-                    <button type="submit" class="btn">Send Message ✉️</button>
-                </form>
-
-                <p id="formStatus" aria-live="polite"></p>
-            </div>
-        </section>
-    </main>
-
-    <!-- Footer -->
-    <footer>
-        <h3>MyPortfolio.</h3>
-        <p>Designed with ❤️ using HTML, CSS and JavaScript.</p>
-        <p>© <span id="year"></span> My Portfolio. All Rights Reserved.</p>
-        <a href="#home">↑ Back to Top</a>
-    </footer>
-
-    <script src="script.js"></script>
+<script src="script.js"></script>
 </body>
 </html>
