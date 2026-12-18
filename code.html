@@ -1,0 +1,686 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AETHER — Beyond Ordinary</title>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap');
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+
+html{
+    scroll-behavior:smooth;
+}
+
+body{
+    background:#08090c;
+    color:#f5f5f5;
+    font-family:'DM Sans',sans-serif;
+    overflow-x:hidden;
+}
+
+:root{
+    --green:#c5ff65;
+    --muted:#85878e;
+    --line:rgba(255,255,255,.12);
+}
+
+.cursor-glow{
+    position:fixed;
+    width:300px;
+    height:300px;
+    background:radial-gradient(circle,rgba(197,255,101,.09),transparent 70%);
+    pointer-events:none;
+    transform:translate(-50%,-50%);
+    z-index:0;
+}
+
+header{
+    position:fixed;
+    top:0;
+    width:100%;
+    z-index:100;
+    padding:22px 7%;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    border-bottom:1px solid rgba(255,255,255,.07);
+    background:rgba(8,9,12,.8);
+    backdrop-filter:blur(18px);
+}
+
+.logo{
+    font-family:'Space Grotesk';
+    font-size:24px;
+    font-weight:700;
+    letter-spacing:-1px;
+}
+
+.logo span{
+    color:var(--green);
+}
+
+nav{
+    display:flex;
+    gap:35px;
+}
+
+nav a{
+    color:#aaa;
+    text-decoration:none;
+    font-size:13px;
+    transition:.3s;
+}
+
+nav a:hover{
+    color:var(--green);
+}
+
+.header-btn{
+    text-decoration:none;
+    background:var(--green);
+    color:#10120a;
+    padding:12px 22px;
+    border-radius:3px;
+    font-weight:700;
+    font-size:12px;
+    transition:.3s;
+}
+
+.header-btn:hover{
+    background:white;
+    transform:translateY(-3px);
+}
+
+.menu{
+    display:none;
+    font-size:25px;
+    cursor:pointer;
+}
+
+.hero{
+    min-height:100vh;
+    padding:150px 10% 80px;
+    position:relative;
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+    overflow:hidden;
+}
+
+.hero::before{
+    content:"";
+    position:absolute;
+    width:650px;
+    height:650px;
+    border-radius:50%;
+    right:-120px;
+    top:10%;
+    background:radial-gradient(circle,rgba(197,255,101,.12),transparent 70%);
+    filter:blur(15px);
+}
+
+.hero-label{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    color:var(--green);
+    letter-spacing:3px;
+    font-size:11px;
+    font-weight:700;
+    margin-bottom:35px;
+    animation:up 1s ease;
+}
+
+.dot{
+    width:7px;
+    height:7px;
+    background:var(--green);
+    border-radius:50%;
+    box-shadow:0 0 15px var(--green);
+}
+
+.hero h1{
+    font-family:'Space Grotesk';
+    font-size:clamp(65px,10vw,140px);
+    line-height:.95;
+    letter-spacing:-9px;
+    max-width:1000px;
+    z-index:1;
+    animation:up 1s ease;
+}
+
+.hero h1 span{
+    color:var(--green);
+}
+
+.hero-bottom{
+    display:flex;
+    justify-content:space-between;
+    align-items:end;
+    margin-top:65px;
+    z-index:1;
+    gap:30px;
+}
+
+.hero-bottom p{
+    color:var(--muted);
+    max-width:390px;
+    font-size:14px;
+    line-height:1.9;
+}
+
+.explore{
+    text-decoration:none;
+    color:var(--green);
+    border-bottom:1px solid var(--green);
+    padding-bottom:10px;
+    font-size:13px;
+}
+
+.scroll-indicator{
+    position:absolute;
+    right:7%;
+    bottom:40px;
+    color:#777;
+    writing-mode:vertical-rl;
+    letter-spacing:3px;
+    font-size:10px;
+}
+
+.section{
+    padding:120px 10%;
+    border-top:1px solid var(--line);
+    position:relative;
+}
+
+.section-label{
+    color:var(--green);
+    font-size:11px;
+    letter-spacing:3px;
+    margin-bottom:25px;
+}
+
+.section-title{
+    font-family:'Space Grotesk';
+    font-size:clamp(38px,6vw,75px);
+    letter-spacing:-3px;
+    line-height:1.1;
+    max-width:800px;
+}
+
+.section-title span{
+    color:var(--green);
+}
+
+.about-grid{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:70px;
+    margin-top:70px;
+    align-items:center;
+}
+
+.about-text{
+    color:var(--muted);
+    line-height:2;
+    font-size:14px;
+}
+
+.about-box{
+    background:#11140e;
+    border:1px solid #39452a;
+    padding:50px;
+    min-height:280px;
+    display:flex;
+    flex-direction:column;
+    justify-content:space-between;
+    position:relative;
+    overflow:hidden;
+}
+
+.about-box::after{
+    content:"✳";
+    position:absolute;
+    font-size:180px;
+    color:rgba(197,255,101,.08);
+    right:15px;
+    bottom:-35px;
+    animation:spin 25s linear infinite;
+}
+
+.about-box h3{
+    font-family:'Space Grotesk';
+    font-size:35px;
+    max-width:300px;
+    position:relative;
+    z-index:1;
+}
+
+.about-box small{
+    color:var(--green);
+    letter-spacing:3px;
+}
+
+.services-grid{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:15px;
+    margin-top:65px;
+}
+
+.service{
+    background:#101114;
+    border:1px solid var(--line);
+    padding:35px 28px;
+    min-height:280px;
+    transition:.4s;
+    position:relative;
+    overflow:hidden;
+}
+
+.service:hover{
+    border-color:var(--green);
+    transform:translateY(-10px);
+    background:#141a0e;
+}
+
+.service-number{
+    color:var(--green);
+    font-size:12px;
+}
+
+.service-icon{
+    font-size:35px;
+    margin:40px 0 20px;
+}
+
+.service h3{
+    font-family:'Space Grotesk';
+    font-size:23px;
+    margin-bottom:15px;
+}
+
+.service p{
+    font-size:12px;
+    color:var(--muted);
+    line-height:1.8;
+}
+
+.showcase{
+    background:darkblue;
+    color:#10120a;
+    padding:100px 10%;
+    text-align:center;
+    position:relative;
+    overflow:hidden;
+}
+
+.showcase small{
+    letter-spacing:4px;
+    font-size:11px;
+}
+
+.showcase h2{
+    font-family:'Space Grotesk';
+    font-size:clamp(45px,8vw,100px);
+    letter-spacing:-6px;
+    line-height:1;
+    margin:35px 0;
+}
+
+.showcase a{
+    display:inline-block;
+    padding:16px 35px;
+    border:1px solid #10120a;
+    text-decoration:none;
+    color:blue;
+    font-size:13px;
+    font-weight:700;
+    transition:.3s;
+}
+
+.showcase a:hover{
+    background:#10120a;
+    color:darkblue;
+}
+
+.contact{
+    text-align:center;
+    padding:130px 10%;
+}
+
+.contact h2{
+    font-family:'Space Grotesk';
+    font-size:clamp(45px,8vw,95px);
+    line-height:1;
+    letter-spacing:-5px;
+    margin:30px 0;
+}
+
+.contact h2 span{
+    color:var(--green);
+}
+
+.contact p{
+    color:var(--muted);
+    margin-bottom:35px;
+    font-size:14px;
+}
+
+.contact button{
+    border:0;
+    background:lightsteelblue;
+    padding:17px 35px;
+    font-weight:700;
+    cursor:pointer;
+    transition:.3s;
+}
+
+.contact button:hover{
+    background:white;
+    transform:translateY(-4px);
+}
+
+footer{
+    border-top:1px solid var(--line);
+    padding:35px 7%;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    flex-wrap:wrap;
+    gap:20px;
+}
+
+footer p{
+    color:#777;
+    font-size:11px;
+}
+
+footer a{
+    color:red;
+    text-decoration:none;
+    font-size:12px;
+}
+
+.reveal{
+    opacity:0;
+    transform:translateY(45px);
+    transition:all .9s ease;
+}
+
+.reveal.visible{
+    opacity:1;
+    transform:translateY(0);
+}
+
+@keyframes up{
+    from{opacity:0;transform:translateY(40px);}
+    to{opacity:1;transform:translateY(0);}
+}
+
+@keyframes spin{
+    to{transform:rotate(360deg);}
+}
+
+@media(max-width:800px){
+    header{padding:20px 6%;}
+    nav{
+        display:none;
+        position:absolute;
+        top:75px;
+        left:5%;
+        width:90%;
+        background:#151711;
+        padding:25px;
+        flex-direction:column;
+        gap:25px;
+        border:1px solid var(--line);
+    }
+    nav.active{display:flex;}
+    .menu{display:block;}
+    .header-btn{display:none;}
+    .hero{padding:150px 7% 90px;}
+    .hero h1{letter-spacing:-5px;}
+    .hero-bottom{
+        flex-direction:column;
+        align-items:start;
+    }
+    .about-grid{grid-template-columns:1fr;gap:30px;}
+    .services-grid{grid-template-columns:1fr;}
+    .section{padding:90px 7%;}
+    .showcase{padding:90px 7%;}
+    .showcase h2{letter-spacing:-3px;}
+    .contact{padding:100px 7%;}
+    .contact h2{letter-spacing:-3px;}
+    .scroll-indicator{display:none;}
+}
+
+@media(prefers-reduced-motion:reduce){
+    *,*::before,*::after{
+        scroll-behavior:auto!important;
+        animation:none!important;
+        transition:none!important;
+    }
+    .reveal{opacity:1;transform:none;}
+}
+</style>
+</head>
+
+<body>
+
+<div class="cursor-glow" id="glow"></div>
+
+<header>
+    <div class="logo">AETHER<span>.</span></div>
+
+    <nav id="nav">
+        <a href="#home">HOME</a>
+        <a href="#about">ABOUT</a>
+        <a href="#services">SERVICES</a>
+        <a href="#contact">CONTACT</a>
+    </nav>
+
+    <a href="#contact" class="header-btn">LET'S CONNECT ↗</a>
+
+    <div class="menu" id="menu">☰</div>
+</header>
+
+<main>
+
+<section class="hero" id="home">
+
+    <div class="hero-label">
+        <span class="dot"></span>
+        the ART OF THINKING DIFFERENTLY
+    </div>
+
+    <h1>
+        LESS<br>
+        <span>ORDINARY.</span><br>
+        MORE YOU.
+    </h1>
+
+    <div class="hero-bottom">
+        <p>
+            A different perspective. A new kind of experience.
+            Explore a world where creativity has no boundaries
+            and imagination becomes reality.
+        </p>
+
+        <a href="#about" class="explore">DISCOVER THE EXPERIENCE ↘</a>
+    </div>
+
+    <div class="scroll-indicator">SCROLL TO EXPLORE ↓</div>
+
+</section>
+
+<section class="section reveal" id="about">
+
+    <div class="section-label">01 / OUR PHILOSOPHY</div>
+
+    <h2 class="section-title">
+        We don't follow<br>
+        the <span>usual.</span>
+    </h2>
+
+    <div class="about-grid">
+
+        <p class="about-text">
+            The World doesn't need another copy of the same thing.
+            It needs fresh perspectives, fearless creativity and
+            experiences that make people stop and think.
+
+            <br><br>
+
+            AETHER represents the freedom to experiment, create
+            and explore beyond conventional boundaries.
+        </p>
+
+        <div class="about-box">
+            <small>OUR MINDSET / 2026</small>
+            <h3>Make something worth remembering.</h3>
+        </div>
+
+    </div>
+
+</section>
+
+<section class="section reveal" id="services">
+
+    <div class="section-label">02 / WHAT WE BELIEVE IN</div>
+
+    <h2 class="section-title">
+        Ideas become<br>
+        <span>experiences.</span>
+    </h2>
+
+    <div class="services-grid">
+
+        <div class="service">
+            <div class="service-number">01 / THINK</div>
+            <div class="service-icon">✳</div>
+            <h3>Creativity</h3>
+            <p>
+                Question the ordinary. Find new perspectives.
+                Turn imagination into original ideas.
+            </p>
+        </div>
+
+        <div class="service">
+            <div class="service-number">02 / CREATE</div>
+            <div class="service-icon">◈</div>
+            <h3>Innovation</h3>
+            <p>
+                Experiment with possibilities and build
+                experiences that feel different.
+            </p>
+        </div>
+
+        <div class="service">
+            <div class="service-number">03 / INSPIRE</div>
+            <div class="service-icon">✦</div>
+            <h3>Expression</h3>
+            <p>
+                Communicate boldly. Create meaningful
+                connections through design.
+            </p>
+        </div>
+
+    </div>
+
+</section>
+
+<section class="showcase reveal">
+
+    <small>03 / A DIFFERENT KIND OF THINKING</small>
+
+    <h2>BE<br>UNEXPECTED.</h2>
+
+    <a href="#contact">START SOMETHING NEW ↗</a>
+
+</section>
+
+<section class="contact reveal" id="contact">
+
+    <div class="section-label">04 / YOUR NEXT CHAPTER</div>
+
+    <h2>
+        WHAT'S<br>
+        <span>YOUR IDEA?</span>
+    </h2>
+
+    <p>
+        Every extraordinary thing starts with a simple idea.
+        Let's hear yours.
+    </p>
+
+    <button id="contactBtn">SAY HELLO ↗</button>
+
+</section>
+
+</main>
+
+<footer>
+    <div class="logo">AETHER<span>.</span></div>
+    <p>© 2026 AETHER. DESIGNED TO BE DIFFERENT.</p>
+    <a href="#home">BACK TO TOP ↑</a>
+</footer>
+
+<script>
+
+// Mobile navigation
+const menu = document.getElementById("menu");
+const nav = document.getElementById("nav");
+
+menu.addEventListener("click",()=>{
+    nav.classList.toggle("active");
+    menu.textContent =
+        nav.classList.contains("active") ? "✕" : "☰";
+});
+
+document.querySelectorAll("nav a").forEach(link=>{
+    link.addEventListener("click",()=>{
+        nav.classList.remove("active");
+        menu.textContent="☰";
+    });
+});
+
+// Scroll reveal animation
+const observer = new IntersectionObserver((entries)=>{
+    entries.forEach(entry=>{
+        if(entry.isIntersecting){
+            entry.target.classList.add("visible");
+            observer.unobserve(entry.target);
+        }
+    });
+},{threshold:0.15});
+
+document.querySelectorAll(".reveal").forEach(element=>{
+    observer.observe(element);
+});
+
+// Mouse glow effect
+const glow = document.getElementById("glow");
+
+document.addEventListener("mousemove",(e)=>{
+    glow.style.left=e.clientX+"px";
+    glow.style.top=e.clientY+"px";
+});
+
+// Contact interaction
+document.getElementById("contactBtn").addEventListener("click",()=>{
+    window.location.href="mailto:hello@example.com?subject=Hello%20AETHER";
+});
+
+</script>
+
+</body>
+</html>
